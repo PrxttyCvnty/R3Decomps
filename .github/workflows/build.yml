@@ -1,0 +1,23 @@
+name: Build R3Decomps APK
+on: [workflow_dispatch, push]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          repository: whovian64/pocket-native
+          ref: d16a3f8f55dfe152a1a78537603d355c67436b19
+          path: base
+      - uses: actions/setup-java@v5
+        with: {distribution: temurin, java-version: '17'}
+      - run: python3 apply.py base
+      - name: Build
+        working-directory: base
+        run: |
+          rustup target add aarch64-linux-android
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;34.0.0' 'platforms;android-34' >/dev/null
+          bash .github/scripts/build-test-apk.sh build
+      - uses: actions/upload-artifact@v7
+        with: {name: R3Decomps-apk, path: base/build/R3Decomps.apk}
